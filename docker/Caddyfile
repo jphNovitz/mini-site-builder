@@ -1,19 +1,19 @@
 {
-    frankenphp
-    order php_server before file_server
+	frankenphp
+	order php_server before file_server
 }
 
 http://:8080 {
-    root * /app/public
-    encode zstd br gzip
+	root * /app/public
+	encode zstd br gzip
 
-    handle /c/* {
-        file_server {
-            index index.html
-        }
-    }
+	handle /c/* {
+		file_server {
+			index index.html
+		}
+	}
 
-    handle {
-        php_server
-    }
+	handle {
+		php_server
+	}
 }
