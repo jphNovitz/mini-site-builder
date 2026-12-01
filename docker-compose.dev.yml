@@ -9,18 +9,52 @@ services:
       MARIADB_DATABASE: ${DB_DATABASE}
       MARIADB_USER: ${DB_USERNAME}
       MARIADB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"
     volumes:
       - mariadb-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}", "--silent"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 3s
       retries: 30
+      start_period: 30s
 
   migrate:
+    user: "1000:1000"
+    volumes:
+      - .:/app
     depends_on:
       mysql:
         condition: service_healthy
+
+  app:
+    user: "1000:1000"
+    environment:
+      XDG_DATA_HOME: /tmp/caddy/data
+      XDG_CONFIG_HOME: /tmp/caddy/config
+    volumes:
+      - .:/app
+
+  scheduler:
+    user: "1000:1000"
+    volumes:
+      - .:/app
+
+  node:
+    image: node:24-alpine
+    user: "1000:1000"
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/app
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   mariadb-data:
