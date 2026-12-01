@@ -12,6 +12,7 @@ use App\Services\SendApprovalNotificationEmailService;
 use App\Services\SendConfirmationEmailService;
 use App\Services\SendDeletionConfirmedEmailService;
 use App\Services\SendDeletionRequestEmailService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // En prod, toutes les URLs générées (liens des emails compris) partent d'APP_URL,
+        // quel que soit l'hôte de la requête ou l'absence de requête (queue, CLI).
+        if ($this->app->isProduction()) {
+            URL::forceRootUrl(config('app.url'));
+            URL::forceScheme('https');
+        }
     }
 }
