@@ -42,7 +42,13 @@ Pour créer un compte admin de test :
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec app php artisan db:seed --class=UserSeeder
 ```
 
-Identifiants créés : `admin@exempl.es` / `password` — à usage local uniquement, ne jamais lancer ce seeder en production sans changer le mot de passe aussitôt après.
+Identifiants créés : `admin@exempl.es` / `password`, à usage local uniquement. Les seeders refusent de tourner hors des environnements `local` et `testing`.
+
+En production, créez l'admin avec la commande interactive (nom, email, mot de passe de 12 caractères minimum) :
+
+```bash
+docker compose exec app php artisan app:create-admin
+```
 
 Si vous modifiez le code pendant que la stack tourne, il faut reconstruire l'image pour que le changement soit pris en compte (le `Dockerfile` copie le code au build, pas de montage en direct) :
 
