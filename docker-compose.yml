@@ -35,40 +35,89 @@
 #volumes:
 #  cartes:
 #  logos:
+#
+#services:
+#    mysql:
+#        image: mariadb:10.11
+#        restart: unless-stopped
+#        environment:
+#            MARIADB_DATABASE: ${DB_DATABASE}
+#            MARIADB_USER: ${DB_USERNAME}
+#            MARIADB_PASSWORD: ${DB_PASSWORD}
+#            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD requis}
+#        volumes:
+#            - mysql_data:/var/lib/mysql
+#        healthcheck:
+#            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+#            interval: 5s
+#            timeout: 5s
+#            retries: 10
+#            start_period: 30s
+#
+#    migrate:
+#        build: .
+#        command: php artisan migrate --force
+#        env_file: .env
+#        restart: "no"
+#        depends_on:
+#            mysql:
+#                condition: service_healthy
+#
+#    app:
+#        build: .
+#        restart: unless-stopped
+#        ports:
+#            - "127.0.0.1:8090:8080"
+#        env_file: .env
+#        volumes:
+#            - cartes:/app/public/c
+#            - logos:/app/storage/app/public
+#        depends_on:
+#            migrate:
+#                condition: service_completed_successfully
+#
+#    scheduler:
+#        build: .
+#        restart: unless-stopped
+#        command: sh -c "while true; do php artisan schedule:run; sleep 60; done"
+#        env_file: .env
+#        healthcheck:
+#            test: ["NONE"]
+#        volumes:
+#            - cartes:/app/public/c
+#            - logos:/app/storage/app/public
+#        depends_on:
+#            migrate:
+#                condition: service_completed_successfully
+#
+#volumes:
+#    mysql_data:
+#    cartes:
+#    logos:
+#
+
+x-app: &app
+    image: mini-site-builder:latest
+    env_file: .env
+    # Image construite localement (build sur le service migrate) : ne jamais la chercher sur un registre
+    pull_policy: never
 
 services:
-    mysql:
-        image: mariadb:10.11
-        restart: unless-stopped
-        environment:
-            MARIADB_DATABASE: ${DB_DATABASE}
-            MARIADB_USER: ${DB_USERNAME}
-            MARIADB_PASSWORD: ${DB_PASSWORD}
-            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD requis}
-        volumes:
-            - mysql_data:/var/lib/mysql
-        healthcheck:
-            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-            interval: 5s
-            timeout: 5s
-            retries: 10
-            start_period: 30s
-
     migrate:
-        build: .
+        <<: *app
+        build:
+            context: .
+            args:
+                FRANKENPHP_VERSION: "1.14.0"
+                PHP_VERSION: "8.6"
         command: php artisan migrate --force
-        env_file: .env
         restart: "no"
-        depends_on:
-            mysql:
-                condition: service_healthy
 
     app:
-        build: .
+        <<: *app
         restart: unless-stopped
         ports:
             - "127.0.0.1:8090:8080"
-        env_file: .env
         volumes:
             - cartes:/app/public/c
             - logos:/app/storage/app/public
@@ -77,10 +126,9 @@ services:
                 condition: service_completed_successfully
 
     scheduler:
-        build: .
+        <<: *app
         restart: unless-stopped
         command: sh -c "while true; do php artisan schedule:run; sleep 60; done"
-        env_file: .env
         healthcheck:
             test: ["NONE"]
         volumes:
@@ -91,7 +139,5 @@ services:
                 condition: service_completed_successfully
 
 volumes:
-    mysql_data:
     cartes:
     logos:
-

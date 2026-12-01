@@ -15,3 +15,14 @@ storage/framework/views/*
 database/database.sqlite
 docs
 bootstrap/cache/*.php
+tests
+phpunit.xml
+.phpunit.result.cache
+compose*.yaml
+docker-compose*.yml
+Dockerfile
+.dockerignore
+.github
+.idea
+.vscode
+*.log
