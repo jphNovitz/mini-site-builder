@@ -10,7 +10,7 @@ echo "==> Build de l'image"
 docker compose build
 
 echo "==> Redémarrage (migrate tourne avant app et scheduler)"
-docker compose up -d
+docker compose up -d --force-recreate
 
 echo "==> État"
 docker compose ps -a
