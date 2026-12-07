@@ -44,6 +44,12 @@ services:
       - "127.0.0.1:8090:8080"
     volumes:
       - .:/app
+      # Same target paths as docker-compose.yml, so these replace the ./data mounts in dev:
+      # directories owned by the local user (Docker would create ./data/* as root).
+      - ./storage/app/cards:/app/public/c
+      - ./storage/app/public:/app/storage/app/public
+      # Caddyfile changes apply on restart, without rebuilding the image
+      - ./docker/Caddyfile:/etc/frankenphp/Caddyfile:ro
 
   scheduler:
     user: "1000:1000"
@@ -51,6 +57,8 @@ services:
       <<: *dev-env
     volumes:
       - .:/app
+      - ./storage/app/cards:/app/public/c
+      - ./storage/app/public:/app/storage/app/public
 
   node:
     image: node:24-bookworm-slim
