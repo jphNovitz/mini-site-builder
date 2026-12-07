@@ -17,6 +17,8 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Écoute sur toutes les interfaces : indispensable quand Vite tourne dans le conteneur node
+        host: '0.0.0.0',
         // URL utilisée par le navigateur (et écrite dans public/hot) quand Vite tourne dans Docker
         hmr: {
             host: 'localhost',

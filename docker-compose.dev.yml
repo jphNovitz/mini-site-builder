@@ -1,6 +1,10 @@
 # Développement local uniquement, à utiliser avec le fichier principal :
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 # Ne pas renommer ce fichier en docker-compose.override.yml : il serait chargé automatiquement sur le VPS.
+x-dev-env: &dev-env
+  APP_ENV: local
+  APP_DEBUG: "true"
+
 services:
   mysql:
     image: mariadb:10.11
@@ -22,6 +26,8 @@ services:
 
   migrate:
     user: "1000:1000"
+    environment:
+      <<: *dev-env
     volumes:
       - .:/app
     depends_on:
@@ -31,21 +37,26 @@ services:
   app:
     user: "1000:1000"
     environment:
+      <<: *dev-env
       XDG_DATA_HOME: /tmp/caddy/data
       XDG_CONFIG_HOME: /tmp/caddy/config
+    ports:
+      - "127.0.0.1:8090:8080"
     volumes:
       - .:/app
 
   scheduler:
     user: "1000:1000"
+    environment:
+      <<: *dev-env
     volumes:
       - .:/app
 
   node:
-    image: node:24-alpine
+    image: node:24-bookworm-slim
     user: "1000:1000"
     working_dir: /app
-    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm ci && npm run dev"
     ports:
       - "127.0.0.1:5173:5173"
     volumes:
