@@ -64,12 +64,13 @@ class BusinessCard extends Model
         });
     }
 
-    protected static function createUniqueSlug($companyName, $ignoreId = null)
+    protected static function createUniqueSlug($companyName, $ignoreId = null): string
     {
-        $slug = Str::slug($companyName);
+        $reserved = config('cards.reserved', []);
+        $slug = Str::slug($companyName) ?: 'carte';
         $original = $slug;
         $count = 1;
-        while (BusinessCard::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+        while (in_array($slug, $reserved, true) || BusinessCard::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
             $slug = $original.'-'.$count++;
         }
 
