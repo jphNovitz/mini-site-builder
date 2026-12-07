@@ -89,7 +89,7 @@ class BusinessCard extends Model
     public function publicUrl(): string
     {
         // url() strips the trailing slash, so it is appended afterwards.
-        return url('/c/'.$this->slug).'/';
+        return url($this->slug).'/';
     }
 
     public function prunable()

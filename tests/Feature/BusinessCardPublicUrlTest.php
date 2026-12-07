@@ -18,7 +18,7 @@ class BusinessCardPublicUrlTest extends TestCase
 
         $card = BusinessCard::factory()->create(['company_name' => 'Boulangerie Dupont']);
 
-        $this->assertSame('https://macartedigitale.be/c/boulangerie-dupont/', $card->publicUrl());
+        $this->assertSame('https://macartedigitale.be/boulangerie-dupont/', $card->publicUrl());
     }
 
 

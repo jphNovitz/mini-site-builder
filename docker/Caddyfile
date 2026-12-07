@@ -7,7 +7,22 @@ http://:8080 {
 	root * /app/public
 	encode zstd br gzip
 
-	handle /c/* {
+	# Old card URLs: /c/name/... → /name/... (QR codes and links shared before the move)
+	@legacyCard path_regexp legacy ^/c/(.*)$
+	redir @legacyCard /{re.legacy.1} 301
+
+	# Published cards are static files in public/c/, served from the site root.
+	# "/name" (directory without trailing slash) is redirected to "/name/" by file_server.
+	# config/cards.php keeps slugs from colliding with app routes and public/ directories.
+	@card {
+		not path /
+		file {
+			root /app/public/c
+			try_files {path} {path}/
+		}
+	}
+	handle @card {
+		root * /app/public/c
 		file_server {
 			index index.html
 		}
