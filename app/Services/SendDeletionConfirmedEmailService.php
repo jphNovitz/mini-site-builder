@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Mail;
 
 class SendDeletionConfirmedEmailService implements SendDeletionConfirmedEmailContract
 {
-
     public function send(BusinessCard $businessCard)
     {
 

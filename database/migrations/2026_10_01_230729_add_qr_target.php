@@ -22,7 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('business_cards', fn (Blueprint $table) =>
-        $table->dropColumn('qr_target'));
+        Schema::table('business_cards', fn (Blueprint $table) => $table->dropColumn('qr_target'));
     }
 };

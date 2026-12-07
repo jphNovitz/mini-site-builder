@@ -10,12 +10,11 @@ use BaconQrCode\Writer;
 
 class CreateQrCodeAction
 {
-
     public function execute(string $target)
     {
         $renderer = new ImageRenderer(
             new RendererStyle(400),
-            new SvgImageBackEnd()
+            new SvgImageBackEnd
         );
         $writer = new Writer($renderer);
         $qrCode = $writer->writeString($target, 'UTF-8', ErrorCorrectionLevel::M());
@@ -23,5 +22,4 @@ class CreateQrCodeAction
         return preg_replace('/^<\?xml[^>]*\?>\s*/', '', $qrCode);
 
     }
-
 }

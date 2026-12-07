@@ -22,8 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('business_cards', fn (Blueprint $table) =>
-        $table->dropColumn(['consent', 'consent_at']));
+        Schema::table('business_cards', fn (Blueprint $table) => $table->dropColumn(['consent', 'consent_at']));
 
     }
 };

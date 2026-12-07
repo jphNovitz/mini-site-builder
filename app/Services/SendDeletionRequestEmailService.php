@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\URL;
 
 class SendDeletionRequestEmailService implements SendDeletionRequestEmailContract
 {
-
     public function send(BusinessCard $businessCard)
     {
 

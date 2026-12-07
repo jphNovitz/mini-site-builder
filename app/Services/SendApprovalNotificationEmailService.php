@@ -10,10 +10,8 @@ use App\Models\BusinessCard;
 class SendApprovalNotificationEmailService implements SendApprovalNotificationEmailContract
 {
     public function __construct(private readonly SendPublishNotificationUserAction $notificationUserAction,
-                                private ZipAction                                  $zipAction,
-    )
-    {
-    }
+        private ZipAction $zipAction,
+    ) {}
 
     public function send(BusinessCard $businessCard)
     {

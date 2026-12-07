@@ -14,16 +14,14 @@ use App\Models\BusinessCard;
 class PublishSiteService implements PublishSiteContract
 {
     public function __construct(private readonly PrepareFolderAction $prepareFolderAction,
-                                private readonly CopyLogoAction      $copyLogoAction,
-                                private readonly CreateVcardAction   $createVcardAction,
-                                private readonly CreateHtmlAction    $createHtmlAction,
-                                private readonly CreateQrCodeAction  $createQrCodeAction)
-    {
-    }
+        private readonly CopyLogoAction $copyLogoAction,
+        private readonly CreateVcardAction $createVcardAction,
+        private readonly CreateHtmlAction $createHtmlAction,
+        private readonly CreateQrCodeAction $createQrCodeAction) {}
 
     public function create(BusinessCard $businessCard): void
     {
-        $directory = public_path('c/' . $businessCard->slug);
+        $directory = public_path('c/'.$businessCard->slug);
 
         $logo = null;
         $this->prepareFolderAction->execute($directory);
@@ -35,14 +33,11 @@ class PublishSiteService implements PublishSiteContract
 
         if ($businessCard->qr_target === QrTarget::Website) {
             $content = $businessCard->website;
-        }
-        else {
+        } else {
             $content = $vcardContent;
         }
 
-
         $qrCode = $this->createQrCodeAction->execute($content);
-
 
         $this->createHtmlAction->execute($businessCard, $logo, $qrCode, $directory);
     }

@@ -4,20 +4,23 @@ namespace App\Models;
 
 use App\Enums\CardStatus;
 use App\Enums\QrTarget;
+use Database\Factories\BusinessCardFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Prunable;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BusinessCard extends Model
 {
-    /** @use HasFactory<\Database\Factories\BusinessCardFactory> */
+    /** @use HasFactory<BusinessCardFactory> */
     use HasFactory;
+
     use Prunable;
 
     public const DEFAULT_ACCENT = '#2563eb';
+
     protected $fillable = [
         'company_name', 'first_name', 'last_name', 'logo_path', 'tagline', 'vat_number', 'company_number',
         'address', 'phone_number', 'email', 'website', 'social_media_links',
@@ -53,8 +56,6 @@ class BusinessCard extends Model
             }
         });
 
-
-
         static::deleting(function ($businessCard) {
             if ($businessCard->logo_path) {
                 Storage::disk('public')->delete($businessCard->logo_path);
@@ -69,7 +70,7 @@ class BusinessCard extends Model
         $original = $slug;
         $count = 1;
         while (BusinessCard::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $original . '-' . $count++;
+            $slug = $original.'-'.$count++;
         }
 
         return $slug;
@@ -95,6 +96,6 @@ class BusinessCard extends Model
 
     public function getDisplayNameAttribute(): string
     {
-        return $this->company_name ?: trim($this->first_name . ' ' . $this->last_name);
+        return $this->company_name ?: trim($this->first_name.' '.$this->last_name);
     }
 }

@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class SendPublishNotificationUserAction
 {
-
     public function execute(BusinessCard $businessCard, array $file)
     {
         Mail::to($businessCard->email)->send(new PublishNotificationUserEmail($businessCard, $file));

@@ -18,12 +18,12 @@ class BusinessCardController extends Controller
     public function create()
     {
         return view('business-card.create', [
-            'socialNetworks' => SocialMedia::cases()
+            'socialNetworks' => SocialMedia::cases(),
         ]);
     }
 
     public function store(BusinessCardStoreRequest $request,
-                          SendConfirmationEmailService $sendConfirmationEmailService)
+        SendConfirmationEmailService $sendConfirmationEmailService)
     {
         $data = $request->validated();
 
@@ -31,7 +31,6 @@ class BusinessCardController extends Controller
             $data['logo_path'] = $request->file('logo')
                 ->store('logos', 'public');
         }
-
 
         $businessCard = BusinessCard::create($data);
 
@@ -64,7 +63,6 @@ class BusinessCardController extends Controller
 
         }
 
-
         return view('business-card.delete.ask-confirmation');
     }
 
@@ -79,6 +77,7 @@ class BusinessCardController extends Controller
         return view('business-card.delete.confirmation', compact('businessCard', 'destroyUrl'));
 
     }
+
     public function destroy(BusinessCard $businessCard, SendDeletionConfirmedEmailContract $sendDeletionConfirmedEmailService)
     {
         $businessCard->delete();
@@ -88,6 +87,4 @@ class BusinessCardController extends Controller
             ->with('success', 'La carte a été supprimée.');
 
     }
-
-
 }

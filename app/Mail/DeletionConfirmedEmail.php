@@ -4,7 +4,6 @@ namespace App\Mail;
 
 use App\Models\BusinessCard;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
@@ -18,9 +17,7 @@ class DeletionConfirmedEmail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public BusinessCard $businessCard)
-    {
-    }
+    public function __construct(public BusinessCard $businessCard) {}
 
     /**
      * Get the message envelope.

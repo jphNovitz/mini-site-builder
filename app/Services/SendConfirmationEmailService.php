@@ -10,8 +10,7 @@ use App\Models\BusinessCard;
 readonly class SendConfirmationEmailService implements SendConfirmationEmailContract
 {
     public function __construct(private SendConfirmationAdminAction $sendConfirmationAdminAction,
-                                private SendConfirmationUserAction  $sendConfirmationUserAction)
-    {}
+        private SendConfirmationUserAction $sendConfirmationUserAction) {}
 
     public function send(BusinessCard $businessCard)
     {

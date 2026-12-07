@@ -24,7 +24,7 @@ class BusinessCardDeleteRequest extends FormRequest
     {
         return [
             'slug' => 'required|string|max:255',
-            'email'        => 'required|nullable|email'
+            'email' => 'required|nullable|email',
         ];
     }
 
@@ -36,4 +36,3 @@ class BusinessCardDeleteRequest extends FormRequest
         ];
     }
 }
-

@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Storage;
 
 class CopyLogoAction
 {
-
     public function execute(string $logoPath, string $directory)
     {
         $sourcePath = Storage::disk('public')->path($logoPath);

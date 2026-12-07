@@ -13,11 +13,13 @@ use Illuminate\Support\Facades\File;
 
 class BusinessCardController extends Controller
 {
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $businessCards = BusinessCard::when(
             $request->query('status'),
             fn ($query, $status) => $query->where('status', $status)
         )->get();
+
         return view('admin.business-card.index', compact('businessCards'));
 
     }
@@ -33,6 +35,7 @@ class BusinessCardController extends Controller
             'businessCard' => $businessCard,
         ]);
     }
+
     public function update(BusinessCard $businessCard, PublishSiteContract $publishSite, BusinessCardStoreRequest $request)
     {
         $data = $request->validated();
@@ -47,12 +50,13 @@ class BusinessCardController extends Controller
         $businessCard->update($data);
 
         if ($businessCard->slug !== $oldSlug) {
-            File::deleteDirectory(public_path('c/' . $oldSlug));
+            File::deleteDirectory(public_path('c/'.$oldSlug));
         }
 
         if ($businessCard->status === CardStatus::Published) {
             $publishSite->create($businessCard);
         }
+
         return redirect()->route('admin.cards.show', $businessCard)->with('success', 'Carte mise à jour avec succès.');
 
     }

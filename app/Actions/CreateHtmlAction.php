@@ -3,12 +3,11 @@
 namespace App\Actions;
 
 use App\Models\BusinessCard;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\View;
 
 class CreateHtmlAction
 {
-
     public function execute(BusinessCard $businessCard, ?string $logo, ?string $qrCode, string $directory)
     {
         $content = View::make('templates.site', [
@@ -17,7 +16,7 @@ class CreateHtmlAction
             'qrCode' => $qrCode,
         ])->render();
 
-        File::put($directory . '/index.html', $content);
+        File::put($directory.'/index.html', $content);
 
     }
 }

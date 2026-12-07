@@ -1,5 +1,7 @@
 <?php
 
+use AltchaOrg\Altcha\ChallengeOptions;
+
 return [
 
     /*
@@ -17,7 +19,7 @@ return [
      * The maximum value for the challenge.
      * The bigger larger the number, the more difficult the challenge.
      */
-    'range_max' => env('ALTCHA_RANGE_MAX', \AltchaOrg\Altcha\ChallengeOptions::DEFAULT_MAX_NUMBER),
+    'range_max' => env('ALTCHA_RANGE_MAX', ChallengeOptions::DEFAULT_MAX_NUMBER),
 
     /*
      * The expiration time for the challenge in seconds.

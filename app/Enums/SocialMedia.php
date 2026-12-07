@@ -37,5 +37,4 @@ enum SocialMedia: string
             self::Youtube => 'YouTube',
         };
     }
-
 }

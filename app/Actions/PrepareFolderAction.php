@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\File;
 
 class PrepareFolderAction
 {
-
     public function execute(string $directory)
     {
         File::ensureDirectoryExists($directory);

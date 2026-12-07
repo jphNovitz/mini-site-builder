@@ -4,11 +4,11 @@ namespace App\Actions;
 
 use App\Models\BusinessCard;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class CreateVcardAction
 {
-
     /** Indicatif utilisé pour les numéros nationaux (ex. 0471… → +32471…). */
     private const DEFAULT_COUNTRY_CODE = '32';
 
@@ -18,7 +18,7 @@ class CreateVcardAction
     public function execute(BusinessCard $businessCard, string $directory): string
     {
         $content = $this->buildVCardContent($businessCard);
-        File::put($directory . '/contact.vcf', $content);
+        File::put($directory.'/contact.vcf', $content);
 
         return $content;
     }
@@ -42,13 +42,13 @@ class CreateVcardAction
         $lines = [
             'BEGIN:VCARD',
             'VERSION:3.0',
-            'FN:' . $this->escape($displayName),
-            'N:' . $this->escape($lastName) . ';' . $this->escape($firstName) . ';;;',
+            'FN:'.$this->escape($displayName),
+            'N:'.$this->escape($lastName).';'.$this->escape($firstName).';;;',
         ];
 
         // Entreprise
         if ($company !== '') {
-            $lines[] = 'ORG:' . $this->escape($company);
+            $lines[] = 'ORG:'.$this->escape($company);
 
             // Carte sans personne : affichée comme une entreprise (iOS / macOS).
             if ($fullName === '') {
@@ -59,43 +59,43 @@ class CreateVcardAction
         // Téléphone, normalisé au format international
         $phone = $this->normalizePhone($this->clean($businessCard->phone_number));
         if ($phone !== '') {
-            $lines[] = 'TEL;TYPE=WORK,VOICE:' . $this->escape($phone);
+            $lines[] = 'TEL;TYPE=WORK,VOICE:'.$this->escape($phone);
         }
 
         // E-mail (validé, donc sans caractère à échapper)
         $email = $this->clean($businessCard->email);
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $lines[] = 'EMAIL;TYPE=INTERNET,WORK:' . $email;
+            $lines[] = 'EMAIL;TYPE=INTERNET,WORK:'.$email;
         }
 
         // Adresse libre, placée dans le composant « rue »
         // ADR = boîte postale;complément;rue;ville;région;code postal;pays
         $address = $this->clean($businessCard->address);
         if ($address !== '') {
-            $lines[] = 'ADR;TYPE=WORK:;;' . $this->escape($address) . ';;;;';
+            $lines[] = 'ADR;TYPE=WORK:;;'.$this->escape($address).';;;;';
         }
 
         $website = $this->normalizeUrl($this->clean($businessCard->website));
 
         if ($this->isValidUrl($website)) {
-            $lines[] = 'URL;TYPE=WORK:' . $website;
+            $lines[] = 'URL;TYPE=WORK:'.$website;
         }
 
-        $lines[] = 'URL:' . url('/c/' . $businessCard->slug . '/');
+        $lines[] = 'URL:'.url('/c/'.$businessCard->slug.'/');
 
-            // Description courte
-            $tagline = $this->clean($businessCard->tagline);
-            if ($tagline !== '') {
-                $lines[] = 'NOTE:' . $this->escape($tagline);
-            }
+        // Description courte
+        $tagline = $this->clean($businessCard->tagline);
+        if ($tagline !== '') {
+            $lines[] = 'NOTE:'.$this->escape($tagline);
+        }
 
         $lines[] = 'END:VCARD';
 
         // Repli des lignes longues + fins de ligne CRLF
         return implode(
-                "\r\n",
-                array_map(fn(string $line) => $this->foldLine($line), $lines)
-            ) . "\r\n";
+            "\r\n",
+            array_map(fn (string $line) => $this->foldLine($line), $lines)
+        )."\r\n";
     }
 
     /**
@@ -104,12 +104,12 @@ class CreateVcardAction
     public function filename(BusinessCard $businessCard): string
     {
         $base = $businessCard->slug
-            ?: \Illuminate\Support\Str::slug(
-                trim(($businessCard->first_name ?? '') . ' ' . ($businessCard->last_name ?? ''))
+            ?: Str::slug(
+                trim(($businessCard->first_name ?? '').' '.($businessCard->last_name ?? ''))
                     ?: ($businessCard->company_name ?? '')
             );
 
-        return ($base !== '' ? $base : 'contact') . '.vcf';
+        return ($base !== '' ? $base : 'contact').'.vcf';
     }
 
     // ------------------------------------------------------------------
@@ -118,7 +118,7 @@ class CreateVcardAction
 
     private function clean(mixed $value): string
     {
-        return trim((string)($value ?? ''));
+        return trim((string) ($value ?? ''));
     }
 
     /**
@@ -143,8 +143,8 @@ class CreateVcardAction
      */
     private function normalizeUrl(string $url): string
     {
-        if ($url !== '' && !preg_match('#^https?://#i', $url)) {
-            $url = 'https://' . ltrim($url, '/');
+        if ($url !== '' && ! preg_match('#^https?://#i', $url)) {
+            $url = 'https://'.ltrim($url, '/');
         }
 
         return $url;
@@ -158,7 +158,7 @@ class CreateVcardAction
         return $url !== ''
             && filter_var($url, FILTER_VALIDATE_URL) !== false
             && in_array(
-                strtolower((string)parse_url($url, PHP_URL_SCHEME)),
+                strtolower((string) parse_url($url, PHP_URL_SCHEME)),
                 ['http', 'https'],
                 true
             );
@@ -185,15 +185,15 @@ class CreateVcardAction
         }
 
         if ($hasPlus) {
-            return '+' . $digits;
+            return '+'.$digits;
         }
 
         if (str_starts_with($digits, '00')) {
-            return '+' . substr($digits, 2);
+            return '+'.substr($digits, 2);
         }
 
         if (str_starts_with($digits, '0')) {
-            return '+' . self::DEFAULT_COUNTRY_CODE . substr($digits, 1);
+            return '+'.self::DEFAULT_COUNTRY_CODE.substr($digits, 1);
         }
 
         return $raw;
@@ -214,7 +214,7 @@ class CreateVcardAction
             $links = json_decode($links, true);
         }
 
-        if (!is_array($links)) {
+        if (! is_array($links)) {
             return [];
         }
 
@@ -247,7 +247,7 @@ class CreateVcardAction
             $parts[] = $chunk;
 
             // L'espace en début de ligne signale une continuation.
-            $line = ' ' . substr($line, strlen($chunk));
+            $line = ' '.substr($line, strlen($chunk));
         }
 
         $parts[] = $line;
