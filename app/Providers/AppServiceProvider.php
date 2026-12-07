@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         // En prod, toutes les URLs générées (liens des emails compris) partent d'APP_URL,
         // quel que soit l'hôte de la requête ou l'absence de requête (queue, CLI).
         if ($this->app->isProduction()) {
-            URL::forceRootUrl(config('app.url'));
+            URL::useOrigin(config('app.url'));
             URL::forceScheme('https');
         }
     }
