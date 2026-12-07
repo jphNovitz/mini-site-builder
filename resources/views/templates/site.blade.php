@@ -14,7 +14,7 @@
         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     $websiteLabel = $businessCard->website ? rtrim(preg_replace('#^https?://#i', '', $businessCard->website), '/') : null;
     $hasContacts = $businessCard->phone_number || $businessCard->email || $businessCard->website || $businessCard->address;
-    $cardUrl = url('/c/'.$businessCard->slug.'/');
+    $cardUrl = $businessCard->publicUrl();
     $cardUrlLabel = preg_replace('#^https?://#i', '', $cardUrl);
 @endphp
     <!doctype html>

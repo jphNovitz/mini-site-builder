@@ -81,6 +81,15 @@ class BusinessCard extends Model
         return 'slug';
     }
 
+    /**
+     * Public URL of the published (static) card, with a trailing slash:
+     * the page's relative links (contact.vcf) depend on it.
+     */
+    public function publicUrl(): string
+    {
+        // url() strips the trailing slash, so it is appended afterwards.
+        return url('/c/'.$this->slug).'/';
+    }
 
     public function prunable()
     {

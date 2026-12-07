@@ -81,7 +81,7 @@ class CreateVcardAction
             $lines[] = 'URL;TYPE=WORK:'.$website;
         }
 
-        $lines[] = 'URL:'.url('/c/'.$businessCard->slug.'/');
+        $lines[] = 'URL:'.$businessCard->publicUrl();
 
         // Description courte
         $tagline = $this->clean($businessCard->tagline);
