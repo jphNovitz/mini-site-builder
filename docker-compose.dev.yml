@@ -23,6 +23,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 30s
+    restart: unless-stopped
 
   migrate:
     user: "1000:1000"
@@ -69,11 +70,13 @@ services:
       - "127.0.0.1:5173:5173"
     volumes:
       - .:/app
+    restart: unless-stopped
 
   mailpit:
     image: axllent/mailpit
     ports:
       - "127.0.0.1:8025:8025"
+    restart: unless-stopped
 
 volumes:
   mariadb-data:
